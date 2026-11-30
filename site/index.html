@@ -1094,7 +1094,7 @@ function pilotPanel(A){const R=A.recs||[];const ds=R.map(r=>r.dur).filter(x=>typ
 function reportView(){
  const A=st.R; const el=$(`<div></div>`);
  if(!A||!A.n){{const pp=pilotPanel(A);if(pp)el.append($(pp));}
- el.append($(`<div class="panel"><h2>아직 응답이 없습니다</h2><p class="muted">진단 링크를 공유하고 응답이 모이면 이 화면에서 조직 리포트를 볼 수 있습니다.</p><div class="row"><button class="primary" id="smp">예시 리포트 보기</button><button id="home">처음으로</button></div></div>`));el.querySelector('#smp').onclick=()=>{st.R=aggregate(sampleData());st.R.prev=aggregate(sampleData(29,-0.25));st.src='sample';render()};el.querySelector('#home').onclick=()=>{st.screen='landing';render()};return el}
+ el.append($(`<div class="panel"><h2>아직 응답이 없습니다</h2><p class="muted">진단 링크를 공유하고 응답이 모이면 이 화면에서 조직 리포트를 볼 수 있습니다.</p><div class="row"><button class="primary" id="smp">예시 리포트 보기</button></div></div>`));el.querySelector('#smp').onclick=()=>{st.R=aggregate(sampleData());st.R.prev=aggregate(sampleData(29,-0.25));st.src='sample';render()};return el}
  const N=A.n; const idxSorted=[...CFG.IDX].sort((a,b)=>A.idx[b.n]-A.idx[a.n]);
  const top3=idxSorted.slice(0,3), bot3=idxSorted.slice(-3).reverse();
  const priTop=[...A.pri].sort((a,b)=>b.rate-a.rate)[0];
