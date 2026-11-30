@@ -6,8 +6,8 @@
 
 | 폴더 | 내용 |
 |---|---|
-| `site/` | POCA 진단 웹사이트 (Netlify에 올리는 폴더). 로그인 없이 응답, 관리자만 결과 확인 |
-| `wfg-site/` | Next Culture · WFG 팀 대화 워크숍 웹사이트 (별도 Netlify 프로젝트) |
+| `site/` | POCA 진단 웹사이트 (poca.paulnmark.com, Cloud Run으로 배포). 로그인 없이 응답, 관리자만 결과 확인 |
+| `wfg-site/` | Next Culture · WFG 팀 대화 워크숍 웹사이트 (poca.paulnmark.com/wfg/) |
 | `src/` | 원본. `poca.html`(진단·결과보고서), `wfg.html`(WFG), `lovak-board.html`, `lti-dialogue.html` |
 | `tools/` | 원본을 웹사이트로 바꾸는 스크립트 |
 | `sql/` | Supabase 설정 SQL (`poca_setup.sql` → `poca_update_202611.sql` → `poca_clients.sql` → `pulse_one_setup.sql` → `pulse_one_schedule.sql`, WFG는 `wfg_setup.sql`) |
@@ -21,12 +21,12 @@
    python3 tools/build_poca.py   # → site/index.html
    python3 tools/build_wfg.py    # → wfg-site/index.html
    ```
-3. 커밋하고 올리면 Netlify가 자동으로 새 판을 배포합니다.
+3. 커밋하고 main에 올리면 Cloud Build가 poca.paulnmark.com(Cloud Run)에 새 판을 배포합니다.
 
-## Netlify 설정
+## 배포
 
-- POCA: 저장소 연결, Publish directory `site` (`netlify.toml`에 들어 있음)
-- WFG: 별도 프로젝트 없이 같은 사이트의 `/wfg/` 주소로 배포됩니다 (netlify.toml 빌드 명령이 wfg-site를 site/wfg로 복사)
+- poca.paulnmark.com: Cloud Build 트리거 → Cloud Run (Dockerfile, nginx.conf). `/`는 site, `/wfg/`는 wfg-site
+- Netlify(cheery-muffin-5e69ec)는 2026-11-30에 삭제했습니다. 쓰지 않습니다.
 
 ## 보안
 
