@@ -248,6 +248,12 @@ textarea{border-radius:6px;padding:12px 16px}
 /* 복사 아이콘 버튼은 목록 버튼 규칙에서 제외 */
 /* 진단 상세 화면 버튼: 높이 44px 통일 (미발송 메일 보내기 버튼 기준) */
 #inv-page button{height:44px !important;box-sizing:border-box !important;padding-top:0 !important;padding-bottom:0 !important}
+.amain button:not(.cpy):not(.sortb):not([data-del]):not(.nobtn){height:44px !important;box-sizing:border-box !important;padding-top:0 !important;padding-bottom:0 !important}
+.amain input:not([type=checkbox]):not([type=radio]):not(.nobtn),.amain select:not(.nobtn){height:44px !important;box-sizing:border-box !important}
+.amain td input,.amain td select,.rgrid input,.amain span input[readonly]{height:auto !important}
+.amain label.small,.amain .lsub{font-family:inherit}
+.amain label.small{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:0}
+.amain label.small .lsub{font-size:13px !important;font-weight:400 !important;color:var(--muted) !important;letter-spacing:.5px !important}
 #inv-page input[type=date],#inv-page input[type=text],#inv-page select{height:44px !important;box-sizing:border-box !important;padding-top:0 !important;padding-bottom:0 !important}
 #inv-page button.sortb{height:auto !important;padding:0 4px !important;border:0 !important;background:none !important}
 .act button.cpy,button.cpy{padding:0 !important;flex:0 0 auto !important;border:0 !important;background:none !important;border-radius:3px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;margin:0 !important;cursor:pointer;color:var(--muted) !important}
@@ -789,7 +795,7 @@ function parseRoster(text){
 function diagSection(){
  const el=$(`<div><div class="ahead"><h2>POCA 진단 관리 &gt; 진행 중인 진단</h2><button class="primary" id="gnew">새 진단 만들기</button></div>
   <div class="panel" id="sec-list">${st.adminErr?`<p class="err">${esc(st.adminErr)}</p>`:''}${st.orgs.length?st.orgs.map(o=>`<div class="act" style="border-top-color:${diagState(o)==='open'?'#c61c2c':'var(--muted)'}"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">${esc(o.name)} <span class="small muted">· ${o.type==='pulse'?'펄스 · ':''}코드 ${esc(o.code)}${diagState(o)==='closed'?' · 마감':diagState(o)==='upcoming'?' · 시작 전':diagState(o)==='ended'?' · 기간 종료':''}</span></h3><p class="small muted" style="margin:2px 0 0">응답 ${o.n}명${o.headcount?` / 대상 ${o.headcount}명 (${Math.round(o.n/o.headcount*100)}%)`:''}</p>${o.startDate?`<p class="small muted" style="margin:2px 0 0">${fmtDate(o.startDate)} ~ ${fmtDate(o.endDate)}</p>`:''}${o.hr?`<p class="small muted" style="margin:2px 0 0">익명 기준 ${o.minN||3}명 · <a href="#" data-hrt="${esc(o.code)}">${o.hrReport?'보고서 공개 끄기':'보고서 공개 켜기'}</a></p>`:''}</div>
-   <div class="row"><button data-rep="${esc(o.code)}">리포트 보기</button>${o.roster?`<button data-inv="${esc(o.code)}">진단 상세</button>`:''}</div></div>
+   <div class="row"><button data-rep="${esc(o.code)}">리포트 보기</button><button data-inv="${esc(o.code)}">진단 상세</button></div></div>
    <p class="small" style="margin:8px 0 0">공유링크 ${lnk(`${PAGE_URL}#${esc(o.code)}`,`font:inherit;font-size:13px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface2);color:var(--ink)`)}</p>
    ${o.hr?`<p class="small" style="margin:8px 0 0">인사 담당자 링크 (응답 현황${o.hrReport?' + 결과 보고서':''}) ${lnk(`${pageBase()}#hr/${esc(o.code)}/${esc(o.hr)}`,`font:inherit;font-size:13px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface2);color:var(--ink)`)}</p>`:''}</div>`).join(''):'<p class="small muted">아직 만든 진단이 없습니다.</p>'}</div>
   </div>`);
