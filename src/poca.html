@@ -261,6 +261,29 @@ textarea{border-radius:6px;padding:12px 16px}
 #hr-page .ftab b{font-weight:600}
 #hr-page .ftab.on{color:var(--ink) !important;font-weight:700 !important;border-bottom-color:var(--brand) !important}
 #hr-page button:not(.cpy):not(.ftab){height:44px !important;box-sizing:border-box !important;padding:0 18px !important;font-size:14px !important;font-weight:600 !important;border-radius:4px !important}
+.dp-native{display:none !important}
+.dp-btn{display:flex !important;align-items:center;justify-content:space-between;width:100%;height:44px !important;box-sizing:border-box;padding:0 14px !important;margin:0;border:1px solid var(--line) !important;border-radius:6px !important;background:#fff !important;color:var(--ink) !important;font-family:inherit;font-size:16px !important;font-weight:400 !important;letter-spacing:.02em;text-align:left;cursor:pointer}
+.dp-btn:hover{border-color:#9ca3af !important}
+.dp-btn:focus-visible{outline:none;border-color:var(--navy) !important;box-shadow:0 0 0 3px rgba(26,26,46,.12) !important}
+.dp-btn .dp-ph{color:#9ca3af}
+.dp-btn svg{color:#6b7280;flex:0 0 auto}
+.dp-pop{position:absolute;z-index:200;width:320px;box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:16px;font-family:'Noto Sans KR',inherit;color:var(--ink)}
+.dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dp-head b{font-size:16px;font-weight:700}
+.dp-nav{width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;color:#374151;font-size:16px;font-family:inherit;cursor:pointer}
+.dp-wk,.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dp-wk span{font-size:12px;font-weight:500;color:#9ca3af;height:28px;line-height:28px}
+.dp-wk span:first-child{color:var(--brand)}
+.dp-day{width:36px;height:36px;margin:2px auto;padding:0;border:0;border-radius:18px;background:transparent;color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer}
+.dp-day.out{color:#9ca3af}
+.dp-day.on{background:var(--brand);color:#fff;font-weight:700}
+.dp-day:hover:not(.on){background:#f3f4f6}
+.dp-foot{display:flex;align-items:center;gap:8px;margin-top:12px}
+.dp-foot .dp-sp{flex:1}
+.dp-link,.dp-cancel,.dp-ok{height:36px;padding:0 16px;border-radius:6px;font-family:inherit;font-size:14px;cursor:pointer}
+.dp-link{border:0;background:none;color:#374151;font-weight:500;padding:0 4px}
+.dp-cancel{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:500}
+.dp-ok{border:0;background:var(--brand);color:#fff;font-weight:700}
 input[type=date]{height:48px !important;box-sizing:border-box !important;font-size:16px !important;padding:0 14px !important;border:1px solid var(--line) !important;border-radius:6px !important;background:#fff !important;color:var(--ink) !important;color-scheme:light;letter-spacing:.02em}
 input[type=date]:focus{outline:none !important;border-color:var(--navy) !important;box-shadow:0 0 0 3px rgba(26,26,46,.12) !important}
 input[type=date]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer;padding:6px;margin-left:6px}
@@ -587,6 +610,70 @@ function popupNotice(text){
  setTimeout(()=>{t.style.opacity='0'},2200);
  setTimeout(()=>t.remove(),2700);
 }
+/* ---------- 날짜 선택 달력 (피그마 달력 디자인) ----------
+   원본 input[type=date]는 값 보관용으로 숨기고, 같은 자리에 버튼을 둔다.
+   값은 원본 input에 그대로 써서 기존 저장 코드가 바뀌지 않는다. */
+const DP={el:null,target:null,y:0,m:0,pend:''};
+const DP_ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+const dpPad=n=>String(n).padStart(2,'0');
+const dpYmd=dt=>`${dt.getUTCFullYear()}-${dpPad(dt.getUTCMonth()+1)}-${dpPad(dt.getUTCDate())}`;
+function dpShow(v){return v?v.replace(/-/g,'. ')+'.':''}
+function dpSync(inp){const b=inp._dpBtn;if(!b)return;const v=inp.value;b.innerHTML=`<span class="${v?'':'dp-ph'}">${v?dpShow(v):'날짜 선택'}</span>${DP_ICON}`}
+function dpEnhance(){
+ document.querySelectorAll('input[type=date]:not([data-dp])').forEach(inp=>{
+  inp.dataset.dp='1';
+  inp.classList.add('dp-native');
+  const b=document.createElement('button');
+  b.type='button';b.className='dp-btn';
+  b.onclick=()=>dpOpen(inp,b);
+  inp._dpBtn=b;
+  inp.insertAdjacentElement('afterend',b);
+  dpSync(inp);
+ });
+}
+function dpClose(){if(DP.el){DP.el.remove();DP.el=null;DP.target=null}}
+function dpOpen(inp,btn){
+ dpClose();
+ const v=inp.value||'';const now=new Date();
+ const base=v?v.split('-').map(Number):null;
+ DP.target=inp;DP.pend=v;
+ DP.y=base?base[0]:now.getFullYear();DP.m=base?base[1]:now.getMonth()+1;
+ const pop=document.createElement('div');pop.className='dp-pop';
+ document.body.appendChild(pop);DP.el=pop;
+ pop.onclick=e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.nav){let m=DP.m+Number(t.dataset.nav),y=DP.y;if(m<1){m=12;y--}if(m>12){m=1;y++}DP.y=y;DP.m=m;dpPaint();return}
+  if(t.dataset.ymd){DP.pend=t.dataset.ymd;dpPaint();return}
+  if(t.dataset.act==='clear'){DP.pend='';dpPaint();return}
+  if(t.dataset.act==='cancel'){dpClose();return}
+  if(t.dataset.act==='ok'){const tg=DP.target;tg.value=DP.pend;tg.dispatchEvent(new Event('input',{bubbles:true}));tg.dispatchEvent(new Event('change',{bubbles:true}));dpSync(tg);dpClose()}
+ };
+ dpPaint();
+ const r=btn.getBoundingClientRect();const ph=pop.offsetHeight;
+ let top=r.bottom+6;if(top+ph>innerHeight-8&&r.top-ph-6>8)top=r.top-ph-6;
+ pop.style.top=(top+scrollY)+'px';
+ pop.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+innerWidth-pop.offsetWidth-8))+'px';
+}
+function dpPaint(){
+ const pop=DP.el;if(!pop)return;
+ const {y,m,pend}=DP;
+ const first=new Date(Date.UTC(y,m-1,1)).getUTCDay();
+ const total=Math.ceil((first+new Date(Date.UTC(y,m,0)).getUTCDate())/7)*7;
+ let grid='';
+ for(let i=0;i<total;i++){
+  const dt=new Date(Date.UTC(y,m-1,1-first+i));
+  const key=dpYmd(dt);const cur=dt.getUTCMonth()===m-1;
+  grid+=`<button type="button" class="dp-day${cur?'':' out'}${key===pend?' on':''}" data-ymd="${key}">${dt.getUTCDate()}</button>`;
+ }
+ pop.innerHTML=`<div class="dp-head"><button type="button" class="dp-nav" data-nav="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button type="button" class="dp-nav" data-nav="1" aria-label="다음 달">›</button></div>`+
+  `<div class="dp-wk">${['일','월','화','수','목','금','토'].map(d=>`<span>${d}</span>`).join('')}</div>`+
+  `<div class="dp-grid">${grid}</div>`+
+  `<div class="dp-foot"><button type="button" class="dp-link" data-act="clear">지우기</button><span class="dp-sp"></span><button type="button" class="dp-cancel" data-act="cancel">취소</button><button type="button" class="dp-ok" data-act="ok">확인</button></div>`;
+}
+document.addEventListener('mousedown',e=>{if(DP.el&&!DP.el.contains(e.target)&&!(e.target.closest&&e.target.closest('.dp-btn')))dpClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dpClose()});
+function afterRender(){toastFromDom();dpEnhance()}
+
 // 경고·알림 문구는 화면 안 글자 대신 토스트로 띄움 (.err, data-toast 알림)
 const toastShown=new WeakMap();
 function toastFromDom(){
@@ -598,8 +685,8 @@ function toastFromDom(){
  });
 }
 function watchToasts(){
- new MutationObserver(toastFromDom).observe(document.body,{subtree:true,childList:true,characterData:true});
- toastFromDom();
+ new MutationObserver(afterRender).observe(document.body,{subtree:true,childList:true,characterData:true});
+ afterRender();
 }
 if(document.body)watchToasts();else document.addEventListener('DOMContentLoaded',watchToasts);
 function sortBtn(active,dir,attr){return `<button type="button" class="sortb" ${attr} title="정렬" aria-label="정렬" style="border:0;background:none;cursor:pointer;padding:0 4px;margin-left:2px;font-size:11px;line-height:1;height:auto;color:${active?'#111':'#9ca3af'}">${active?(dir>0?'▲':'▼'):'↕'}</button>`}
