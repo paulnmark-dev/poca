@@ -872,8 +872,8 @@ function clientsSection(){
   <div style="height:10px"></div><label class="small" for="cmail">담당자 이메일</label><input type="email" id="cmail" maxlength="120" value="${v('contact_email')}" placeholder="name@example.com" style="${inp}">
   <div style="height:10px"></div><label class="small" for="ctel">연락처</label><input type="text" id="ctel" maxlength="30" value="${v('contact_phone')}" placeholder="010-0000-0000" style="${inp}">
   <div style="height:10px"></div><label class="small" for="cmemo">메모 (선택)</label><textarea id="cmemo" maxlength="500" placeholder="고객사 관련 메모" style="${inp};min-height:70px">${v('memo')}</textarea>
-  <p class="err" id="cerr"></p><div class="row" style="justify-content:flex-end"><button id="ccancel">취소</button><button class="primary" id="csave">${editing?'저장':'등록'}</button></div></div></div>`:'';
- const rows=list.map(c=>{const l=linked(c);return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.contact_name||'–')}</td><td>${esc(c.contact_phone||'–')}</td><td>${l.length}</td><td>${admDate(c.created_at)}</td><td style="text-align:right;white-space:nowrap"><button data-cedit="${esc(c.id)}">정보 수정</button> <button data-cdel="${esc(c.id)}" style="color:var(--red)">삭제</button></td></tr>`}).join('');
+  <p class="err" id="cerr"></p><div class="row" style="justify-content:space-between;align-items:center">${editing?'<button id="cdel" style="color:var(--red)">삭제</button>':'<span></span>'}<span class="row" style="justify-content:flex-end"><button id="ccancel">취소</button><button class="primary" id="csave">${editing?'저장':'등록'}</button></span></div></div></div>`:'';
+ const rows=list.map(c=>{const l=linked(c);return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.contact_name||'–')}</td><td>${esc(c.contact_phone||'–')}</td><td>${l.length}</td><td>${admDate(c.created_at)}</td><td style="text-align:right;white-space:nowrap"><button data-cedit="${esc(c.id)}">정보 수정</button></td></tr>`}).join('');
  const el=$(`<div><div class="ahead"><h2>고객사 관리</h2><button class="primary" id="cnew">고객사 등록</button></div>
   ${C.msg?`<p class="notice">${esc(C.msg)}</p>`:''}${C.err?`<p class="err">${esc(C.err)}</p>`:''}
   <div class="panel">${C.list===null?'<p class="small muted">불러오는 중…</p>':list.length?`<table class="atbl"><thead><tr><th>고객사명</th><th>담당자</th><th>연락처</th><th>진단 수</th><th>등록일</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="small muted">아직 등록된 고객사가 없습니다. 고객사를 등록하면 새 진단을 만들 때 고를 수 있습니다.</p>'}</div>${modal}</div>`);
@@ -884,10 +884,11 @@ function clientsSection(){
  if(ccancel)ccancel.onclick=()=>{C.form=null;render()};
  const cbg=el.querySelector('#cbg');
  if(cbg)cbg.onclick=e=>{if(e.target===cbg){C.form=null;render()}};
- el.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=async()=>{const c=list.find(x=>x.id===b.dataset.cdel);if(!c)return;const n=linked(c).length;
+ const cdel=el.querySelector('#cdel');
+ if(cdel)cdel.onclick=async()=>{const c=editing;if(!c)return;const n=linked(c).length;
   if(!confirm(`‘${c.name}’ 고객사를 삭제할까요?`+(n?` 이 고객사로 만든 진단 ${n}건은 그대로 남고, 고객사 정보만 지워집니다.`:'')+' 되돌릴 수 없습니다.'))return;
-  try{const {error}=await sb.from('poca_clients').delete().eq('id',c.id);if(error)throw error;if(C.form===c.id)C.form=null;C.msg='삭제했습니다: '+c.name;C.err='';C.list=null;render()}
-  catch(e){C.err='삭제하지 못했습니다. 다시 시도해 주세요.';render()}});
+  try{const {error}=await sb.from('poca_clients').delete().eq('id',c.id);if(error)throw error;C.form=null;C.msg='삭제했습니다: '+c.name;C.err='';C.list=null;render()}
+  catch(e){C.err='삭제하지 못했습니다. 다시 시도해 주세요.';render()}};
  const csave=el.querySelector('#csave');
  if(csave)csave.onclick=async()=>{
   const g=id=>el.querySelector(id).value.trim();const er=el.querySelector('#cerr');
