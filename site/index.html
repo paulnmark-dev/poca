@@ -872,14 +872,14 @@ function dashSection(){
  const withHc=orgs.filter(o=>o.headcount);
  const avg=withHc.length?Math.round(withHc.reduce((a,o)=>a+Math.min(1,(o.n||0)/o.headcount),0)/withHc.length*100):null;
  const rowHTML=o=>{const pct=o.headcount?Math.min(100,Math.round((o.n||0)/o.headcount*100)):null;
-  return `<tr class="drow" data-dinv="${esc(o.code)}" style="cursor:pointer"><td><b>${esc(o.name||'')}</b><div class="small muted">${o.type==='pulse'?'펄스':'POCA'} · 코드 ${esc(o.code)}</div></td><td><span class="b-s">진행 중</span></td><td style="min-width:220px"><div class="aprog"><i style="width:${pct??0}%"></i></div><div class="small muted">${pct!=null?`${pct}% · ${o.n||0}/${o.headcount}명`:`응답 ${o.n||0}명 (대상 인원 미입력)`}</div></td><td>${admDate(o.at)}</td></tr>`};
+  return `<tr class="drow" data-dinv="${esc(o.code)}" style="cursor:pointer"><td><b>${esc(o.name||'')}</b><div class="small muted">${o.type==='pulse'?'펄스':'POCA'} · 코드 ${esc(o.code)}</div></td><td><span class="b-s">진행 중</span></td><td style="min-width:220px"><div class="aprog"><i style="width:${pct??0}%"></i></div><div class="small muted">${pct!=null?`${pct}% · ${o.n||0}/${o.headcount}명`:`응답 ${o.n||0}명 (대상 인원 미입력)`}</div></td><td>${o.endDate?fmtDate(o.endDate):'미정'}</td></tr>`};
  const d=$(`<div><div class="ahead"><h2>대시보드</h2><button class="primary" data-goto="new">새 진단 만들기</button></div>
   ${st.adminErr?`<p class="err">${esc(st.adminErr)}</p>`:''}
   <div class="akpis">
    <div class="akpi"><span>진행 중인 진단</span><b>${live.length}</b><small>전체 ${orgs.length}개 중</small></div>
    <div class="akpi"><span>평균 진행률</span><b>${avg==null?'–':avg+'%'}</b><small>대상 인원을 입력한 진단 기준</small></div>
   </div>
-  <div class="panel"><div class="ahead2"><h3>진행 중인 진단</h3><span class="small muted">진행 중 ${live.length}건</span></div>${live.length?`<table class="atbl"><thead><tr><th>진단</th><th>상태</th><th>진행률</th><th>만든 날</th></tr></thead><tbody>${live.map(rowHTML).join('')}</tbody></table>`:'<p class="small muted">진행 중인 진단이 없습니다. 진단관리에서 새 진단을 만들어 보세요.</p>'}</div></div>`);
+  <div class="panel"><div class="ahead2"><h3>진행 중인 진단</h3><span class="small muted">진행 중 ${live.length}건</span></div>${live.length?`<table class="atbl"><thead><tr><th>진단</th><th>상태</th><th>진행률</th><th>마감일</th></tr></thead><tbody>${live.map(rowHTML).join('')}</tbody></table>`:'<p class="small muted">진행 중인 진단이 없습니다. 진단관리에서 새 진단을 만들어 보세요.</p>'}</div></div>`);
  d.querySelector('[data-goto]').onclick=()=>{st.adm='new';render()};
  d.querySelectorAll('[data-dinv]').forEach(r=>r.onclick=()=>openInvites(r.dataset.dinv));
  return d;
