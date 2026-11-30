@@ -44,6 +44,7 @@ textarea{min-height:80px;resize:vertical}
 .chk input:checked::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
 .chk input:focus-visible{outline:3px solid #c61c2c;outline-offset:2px}
 .err{color:var(--brand);font-size:14px;margin:8px 0 0}
+.err{display:none !important}
 .bar{display:grid;grid-template-columns:170px 1fr 52px;gap:10px;align-items:center;margin:7px 0}
 .bar .t{height:12px;background:var(--surface2);overflow:hidden}
 .bar .t>i{display:block;height:100%}
@@ -575,6 +576,21 @@ function popupNotice(text){
  setTimeout(()=>{t.style.opacity='0'},2200);
  setTimeout(()=>t.remove(),2700);
 }
+// 경고·알림 문구는 화면 안 글자 대신 토스트로 띄움 (.err, data-toast 알림)
+const toastShown=new WeakMap();
+function toastFromDom(){
+ document.querySelectorAll('.err,.notice[data-toast]').forEach(e=>{
+  const t=(e.textContent||'').trim();
+  if(toastShown.get(e)===t)return;
+  toastShown.set(e,t);
+  if(t)popupNotice(t);
+ });
+}
+function watchToasts(){
+ new MutationObserver(toastFromDom).observe(document.body,{subtree:true,childList:true,characterData:true});
+ toastFromDom();
+}
+if(document.body)watchToasts();else document.addEventListener('DOMContentLoaded',watchToasts);
 function sortBtn(active,dir,attr){return `<button type="button" class="sortb" ${attr} title="정렬" aria-label="정렬" style="border:0;background:none;cursor:pointer;padding:0 4px;margin-left:2px;font-size:11px;line-height:1;height:auto;color:${active?'#111':'#9ca3af'}">${active?(dir>0?'▲':'▼'):'↕'}</button>`}
 function sortRows(list,sort){if(!sort)return list;return [...list].sort((a,b)=>String(a[sort.k]||'').localeCompare(String(b[sort.k]||''),'ko')*sort.d)}
 function kstToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date())}
@@ -884,7 +900,7 @@ function clientsSection(){
   <p class="err" id="cerr"></p><div class="row" style="justify-content:space-between;align-items:center">${editing?'<button id="cdel" style="color:var(--red)">삭제</button>':'<span></span>'}<span class="row" style="justify-content:flex-end"><button id="ccancel">취소</button><button class="primary" id="csave">${editing?'저장':'등록'}</button></span></div></div></div>`:'';
  const rows=list.map(c=>{const l=linked(c);return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.contact_name||'–')}</td><td>${esc(c.contact_phone||'–')}</td><td>${l.length}</td><td>${admDate(c.created_at)}</td><td style="text-align:right;white-space:nowrap"><button data-cedit="${esc(c.id)}">정보 수정</button></td></tr>`}).join('');
  const el=$(`<div><div class="ahead"><h2>고객사 관리</h2><button class="primary" id="cnew">고객사 등록</button></div>
-  ${C.msg?`<p class="notice">${esc(C.msg)}</p>`:''}${C.err?`<p class="err">${esc(C.err)}</p>`:''}
+  ${C.msg?`<p class="notice" data-toast>${esc(C.msg)}</p>`:''}${C.err?`<p class="err">${esc(C.err)}</p>`:''}
   <div class="panel">${C.list===null?'<p class="small muted">불러오는 중…</p>':list.length?`<table class="atbl"><thead><tr><th>고객사명</th><th>담당자</th><th>연락처</th><th>진단 수</th><th>등록일</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="small muted">아직 등록된 고객사가 없습니다. 고객사를 등록하면 새 진단을 만들 때 고를 수 있습니다.</p>'}</div>${modal}</div>`);
  const cnew=el.querySelector('#cnew');
  if(cnew)cnew.onclick=()=>{C.form='new';C.msg='';C.err='';render()};
@@ -956,7 +972,7 @@ function managersSection(){
  const orgCount=email=>(st.orgs||[]).filter(o=>(o.createdBy||'').toLowerCase()===email.toLowerCase()).length;
  const rows=shown.map(x=>{const n=orgCount(x.email);return `<tr><td><b>${esc(x.name||'–')}</b></td><td>${esc(x.email)}${x.email===(caps.userEmail||'').toLowerCase()?' <span class="small muted">(나)</span>':''}</td><td>${esc(x.dept||'–')}</td><td>${n?n+'건':'–'}</td><td>${x.last_sign_in_at?'활성':'초대 중'}</td><td style="text-align:right"><button data-edit="${esc(x.email)}">정보 수정</button></td></tr>`}).join('');
  const el=$(`<div><div class="ahead"><h2>매니저</h2>${M.inviting||editing?'':'<button class="primary" id="minv">매니저 초대</button>'}</div>
-  ${M.msg?`<p class="notice">${esc(M.msg)}</p>`:''}${M.err?`<p class="err">${esc(M.err)}</p>`:''}
+  ${M.msg?`<p class="notice" data-toast>${esc(M.msg)}</p>`:''}${M.err?`<p class="err">${esc(M.err)}</p>`:''}
   ${M.inviting?invForm:''}${editForm}
   <div class="row" style="justify-content:space-between;margin:0 0 10px"><input type="search" id="mq" placeholder="이름 또는 이메일로 검색" value="${esc(M.q)}" style="${inp};max-width:320px"><span class="small muted">${list.length?`총 ${filtered.length}명`:''}</span></div>
   <div class="panel">${M.list===null?'<p class="small muted">불러오는 중…</p>':list.length?(filtered.length?`<table class="atbl"><thead><tr><th>이름</th><th>이메일</th><th>부서</th><th>담당 진단</th><th>상태</th><th></th></tr></thead><tbody>${rows}</tbody></table>
@@ -1305,7 +1321,7 @@ function poneView(){
   ${L?`<p class="small" style="margin:0 0 14px;padding:10px 12px;background:var(--surface2);border-radius:4px">지난 질문 “${esc(L.question)}”<br>평균 <b>나 ${f1(+L.avg)}</b>${L.team_avg!=null?` · <b>우리 팀 ${f1(+L.team_avg)}</b>${L.team_delta!=null?` (${+L.team_delta>=0?'+':''}${f1(+L.team_delta)})`:''}`:''} · ${L.n}명 참여</p>`:''}
   ${!D.open?'<h2>지금은 열린 질문이 없습니다</h2><p class="muted">다음 질문은 목요일 낮 12시에 문자로 보내 드립니다.</p>':P.sent?`<h2>고맙습니다, ${esc(D.name)}님</h2><p class="muted">작은 습관 하나가 문화를 바꿉니다. 결과는 인사팀 확인 뒤 다음 주 문자에 함께 보내 드립니다.</p>`:`
   <p class="small muted" style="margin:0">${esc(D.name)}님, ${D.week_no}주차 질문입니다</p><h2 style="margin-top:6px">${esc(D.question)}</h2>
-  ${D.done?'<div class="notice">이번 주에 이미 답하셨습니다. 다시 내면 이전 답을 덮어씁니다.</div>':''}
+  ${D.done?'<div class="notice" data-toast>이번 주에 이미 답하셨습니다. 다시 내면 이전 답을 덮어씁니다.</div>':''}
   <p class="qtext" style="margin:14px 0 6px"><b>나는</b></p>${scaleHTML('ONE',P.score,['전혀 그렇지 않다','매우 그렇다'],10)}
   <p class="qtext" style="margin:14px 0 6px"><b>우리 팀은</b> <span class="small muted">(같이 일하는 사람들)</span></p>${scaleHTML('TEAM',P.team,['전혀 그렇지 않다','매우 그렇다'],10)}
   <div class="q"><label class="qtext" for="nt">이번 주 달라진 한 가지 (선택)</label><textarea id="nt" maxlength="200" style="min-height:64px">${esc(P.note||'')}</textarea></div>
