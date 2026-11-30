@@ -1238,7 +1238,7 @@ function invitesView(){
   const nm=el.querySelector('#an').value.trim().slice(0,40),dp=el.querySelector('#ad').value.trim().slice(0,40),em=el.querySelector('#ae').value.trim().toLowerCase();const er=el.querySelector('#aerr');
   if(!nm){er.textContent='이름을 적어 주세요.';return}
   if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent='이메일 형식을 확인해 주세요.';return}
-  try{await caps.ext.addInvites(V.code,[{name:nm,dept:dp||null,email:em||null}]);if(!o.roster)await caps.db.doc('poca_orgs/'+V.code).update({roster:true});openInvites(V.code)}
+  try{await caps.ext.addInvites(V.code,[{name:nm,dept:dp||null,email:em||null}]);const n=(await caps.ext.listInvites(V.code)).length;await caps.db.doc('poca_orgs/'+V.code).update({roster:true,headcount:n});openInvites(V.code)}
   catch(e){er.textContent='추가하지 못했습니다.'}
  };
  el.querySelector('#msend').onclick=async()=>{
