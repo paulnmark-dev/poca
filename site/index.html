@@ -133,6 +133,7 @@ svg text{font-family:'Pretendard',sans-serif}
 .lcta p{font-size:18px;color:#6B7280;margin:0 0 32px}
 .lthree .lsrc{margin-top:10px;font-size:13px;color:#9AA1AD}
 .lbase{padding:104px 64px}
+.lhero+.lbase{padding-top:24px}
 .lrows{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;border-top:1px solid #E6E8EC}
 .lrows>div{padding:24px 0 0}
 .lrows h3{font-size:18px;font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
@@ -745,22 +746,8 @@ function landingView(){
    <h1 class="ltitle">우리 조직은 지금 어떤 문화이고,<br>사람들은 왜 일하고 있을까요?</h1>
    <p class="lsub">약 10분, 80문항입니다. 응답은 이름과 연결되지 않으며, 결과는 묶어서만 보입니다.</p>
    <div class="lacts"><button class="primary lbtn" id="lgo2">진단 시작하기</button><button class="lbtn2" id="lsmp2">예시 리포트 보기</button></div>
-   <div class="lthree" id="why">
-    <div><h3>나의 업무 동기</h3><p>나는 왜 일하는가. ‘일이 즐거워서’부터 ‘먹고살려고’까지 일하는 이유 일곱 가지로 나를 돌아봅니다. 정답은 없습니다.</p><p class="lsrc">근거 · 자기결정이론</p></div>
-    <div><h3>현재 조직 분석</h3><p>8가지 요인, 21개 지표로 우리 조직에서 일하는 환경이 어떤지 봅니다.</p><p class="lsrc">근거 · Denison 모델, Herzberg 2요인 이론</p></div>
-    <div><h3>조직의 현재와 미래</h3><p>관계 · 질서 · 성과 · 혁신, 네 가지 문화가 지금 어떻고 어디로 가고 싶은지 봅니다.</p><p class="lsrc">근거 · 경쟁가치모형(OCAI)</p></div>
-   </div>
   </section>
-  <section class="lfeat">
-   <p class="leyebrow">결과 보고서</p>
-   <h2 class="lh2">진단 결과는 경영진 요약판과 인사팀 전체판으로 정리됩니다.</h2>
-   <div class="lcards">
-    <div class="lcard dark"><p class="lcap">8가지 요인</p><h3>전체 · 부서 · 직급별로 봅니다</h3><div class="lbars"><span style="width:82%"><i style="width:82%"></i></span><span style="width:70%"><i style="width:70%"></i></span><span style="width:64%"><i style="width:64%"></i></span><span style="width:52%"><i style="width:52%"></i></span></div></div>
-    <div class="lcard red"><p class="lcap">재진단</p><h3>지난 진단과 비교합니다</h3><p>다시 진단하면 달라진 점을 함께 봅니다.</p></div>
-    <div class="lcard"><p class="lcap">팀 워크숍</p><h3>팀과 함께 이야기합니다</h3><p>결과는 묶어서만 보이며, 개인이 드러나지 않습니다.</p></div>
-   </div>
-  </section>
-  <section class="lbase" id="basis">
+  <section class="lbase" id="why">
    <p class="leyebrow">진단의 근거</p>
    <h2 class="lh2">검증된 이론 위에, 현장의 경험을 더했습니다.</h2>
    <div class="lrows">
@@ -771,6 +758,15 @@ function landingView(){
     <div><h3>4MAT®</h3><p class="who">McCarthy · About Learning</p><p>사람이 배우고 바뀌는 네 단계입니다. 네 문화와 같은 구조라 진단이 교육과 대화로 이어집니다.</p><p class="use">→ 진단 이후의 설계</p></div>
    </div>
    <p class="lexp">여기에 폴앤마크가 삼성, SK 등에서 진행한 조직문화 프로그램과 여러 조직의 진단 경험, 스웨덴 Lovak 파트너의 조직 진단 경험을 더해 문항과 해석을 다듬었습니다.</p>
+  </section>
+  <section class="lfeat">
+   <p class="leyebrow">결과 보고서</p>
+   <h2 class="lh2">진단 결과는 경영진 요약판과 인사팀 전체판으로 정리됩니다.</h2>
+   <div class="lcards">
+    <div class="lcard dark"><p class="lcap">8가지 요인</p><h3>전체 · 부서 · 직급별로 봅니다</h3><div class="lbars"><span style="width:82%"><i style="width:82%"></i></span><span style="width:70%"><i style="width:70%"></i></span><span style="width:64%"><i style="width:64%"></i></span><span style="width:52%"><i style="width:52%"></i></span></div></div>
+    <div class="lcard red"><p class="lcap">재진단</p><h3>지난 진단과 비교합니다</h3><p>다시 진단하면 달라진 점을 함께 봅니다.</p></div>
+    <div class="lcard"><p class="lcap">팀 워크숍</p><h3>팀과 함께 이야기합니다</h3><p>결과는 묶어서만 보이며, 개인이 드러나지 않습니다.</p></div>
+   </div>
   </section>
   <section class="lcta">
    <h2>지금 우리 조직의 문화를<br>확인해 보세요.</h2>
