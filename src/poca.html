@@ -950,7 +950,7 @@ function adminView(content){
  el.querySelector('#amenu').onclick=()=>{st.admMenu=!st.admMenu;render()};
  el.querySelector('#aprof').onclick=()=>{const p=el.querySelector('#apop');p.hidden=!p.hidden;el.querySelector('#aprof').setAttribute('aria-expanded',String(!p.hidden))};
  el.querySelector('#aedit').onclick=()=>{st.mgr=st.mgr||{list:null,err:'',msg:'',loading:false,inviting:false,editing:null};st.mgr.editing=caps.userEmail;st.mgr.inviting=false;st.mgr.msg='';st.adm='managers';st.admMenu=false;render()};
- el.querySelector('#alogout').onclick=async()=>{try{if(sb)await sb.auth.signOut()}catch(e){}caps.canEdit=false;caps.userEmail='';st.admMenu=false;st.screen='landing';render()};
+ el.querySelector('#alogout').onclick=()=>adminLogout();
  return el;
 }
 function admDate(ts){return ts?new Date(ts).toLocaleDateString('ko-KR'):'–'}
@@ -1110,7 +1110,7 @@ function managersSection(){
 }
 function settingsSection(){
  const el=$(`<div><p class="label">설정</p><h2>관리 설정</h2><div class="panel"><p class="small muted">익명 기준(3명 · 5명)과 인사 담당자 보고서 공개 여부는 진단을 만들 때 정합니다. 전체 설정 화면은 준비 중입니다.</p><div class="row" style="margin-top:12px"><button id="lo">로그아웃</button></div></div></div>`);
- el.querySelector('#lo').onclick=async()=>{try{if(sb)await sb.auth.signOut()}catch(e){}caps.canEdit=false;st.screen='landing';render()};
+ el.querySelector('#lo').onclick=()=>adminLogout();
  return el;
 }
 function scaleHTML(code,val,anch,np){np=np||7;return `<div><div class="scale" style="grid-template-columns:repeat(${np},1fr)" role="radiogroup" aria-label="${code}">${Array.from({length:np},(_,i)=>i+1).map(n=>`<div class="opt" role="radio" tabindex="0" data-code="${code}" data-v="${n}" aria-checked="${val===n}">${n}</div>`).join('')}</div><div class="anchors"><span>${anch[0]}</span><span>${anch[1]}</span></div></div>`}
@@ -1284,6 +1284,13 @@ function reportView(){
  const dr=el.querySelector('#dlRep'),df=el.querySelector('#dlFull'); if(!caps.downloads){dr.remove();df.remove()} else {dr.onclick=()=>downloadReport(A,false);df.onclick=()=>downloadReport(A,true)}
  if(!caps.sample)el.querySelector('#aiPanel').remove(); else el.querySelector('#aiBtn').onclick=()=>askClaude(A,el,focus);
  return el;
+}
+// 로그아웃: 화면을 먼저 바꾸고, 세션 정리는 최대 3초만 기다린다 (네트워크가 느려도 멈추지 않게)
+async function adminLogout(){
+ caps.canEdit=false;caps.userEmail='';st.admMenu=false;st.adm=null;st.screen='landing';
+ if(/\/admin\/?$/.test(location.pathname))history.replaceState(null,'',location.origin+location.pathname.replace(/\/admin\/?$/,'/')+location.hash);
+ render();
+ try{if(sb)await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,3000))])}catch(e){}
 }
 async function route(){
  if(/type=(invite|recovery)/.test(location.hash)){st.needPw=true;if(caps.canEdit){st.screen='admin';render();return}}
