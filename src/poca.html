@@ -971,7 +971,7 @@ function managersSection(){
   <div style="height:10px"></div><label class="small" for="ed">부서</label><input type="text" id="ed" maxlength="40" value="${esc(editing.dept||'')}" style="${inp}">
   <div style="height:10px"></div><label class="small" for="ep">새 비밀번호 (바꿀 때만 입력 · 8자 이상)</label><input type="password" id="ep" autocomplete="new-password" style="${inp}">
   <div style="height:10px"></div><label class="small" for="ep2">새 비밀번호 확인</label><input type="password" id="ep2" autocomplete="new-password" style="${inp}">
-  <p class="err" id="eerr"></p><div class="row"><button class="primary" id="esave">저장</button><button id="ecancel">취소</button></div></div></div>`:'';
+  <p class="err" id="eerr"></p><div class="row" style="justify-content:flex-end;margin-top:20px"><button id="ecancel">취소</button><button class="primary" id="esave">저장</button></div></div></div>`:'';
  const q=M.q.trim().toLowerCase();
  const filtered=list.filter(x=>!q||(x.name||'').toLowerCase().includes(q)||(x.email||'').toLowerCase().includes(q));
  const PER=5;const pages=Math.max(1,Math.ceil(filtered.length/PER));M.page=Math.min(M.page,pages-1);
