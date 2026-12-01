@@ -25,7 +25,8 @@
 
 ## 배포
 
-- poca.paulnmark.com: Cloud Build 트리거 → Cloud Run (Dockerfile, nginx.conf). `/`는 site, `/wfg/`는 wfg-site
+- poca.paulnmark.com: Cloud Build 트리거 `deploy-main`(main에 푸시하면 실행, 2026-12-01 설정) → Cloud Run (Dockerfile, nginx.conf). `/`는 site, `/wfg/`는 wfg-site
+- 수동 배포(`gcloud builds submit`)도 그대로 가능합니다. 같은 판이 두 번 올라가도 문제없습니다.
 - Netlify(cheery-muffin-5e69ec)는 2026-11-30에 삭제했습니다. 쓰지 않습니다.
 
 ## 보안
